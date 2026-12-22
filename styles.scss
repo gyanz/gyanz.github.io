@@ -168,6 +168,45 @@ h2 {
   font-size: 0.95rem;
 }
 
+#title-block-header.quarto-title-block .quarto-categories,
+#title-block-header.quarto-title-block .description {
+  display: none;
+}
+
+#title-block-header.quarto-title-block.default .quarto-title-meta {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 1rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--gb-line);
+}
+
+#title-block-header.quarto-title-block .quarto-title-meta > div {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  width: auto;
+  min-width: auto;
+}
+
+#title-block-header.quarto-title-block .quarto-title-meta > div + div::before {
+  content: "·";
+  margin: 0 0.65rem;
+  color: #70808e;
+}
+
+#title-block-header.quarto-title-block .quarto-title-meta-heading {
+  display: none;
+}
+
+#title-block-header.quarto-title-block .quarto-title-meta-contents,
+#title-block-header.quarto-title-block .quarto-title-meta-contents p {
+  margin: 0;
+  color: #526475;
+}
+
 blockquote {
   padding: 0.25rem 1.25rem;
   border-left-color: var(--gb-rust);
