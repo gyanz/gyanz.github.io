@@ -1,0 +1,189 @@
+---
+title: "What's Really Inside a .dss File?"
+subtitle: "Looking back on ten years of pydsstools"
+description: "The origins of pydsstools and the hashing, pathname bins, and scientific-data architecture inside HEC-DSS."
+author: "Gyan Basyal"
+date: 2026-12-22
+categories: [Water Resources, Python, Databases, Open Source]
+image: media/image1.png
+page-layout: article
+toc: true
+---
+
+On December 22, 2016, I emailed Bill Charley at the Hydrologic Engineering Center (HEC) to ask whether the HEC-DSS source code was available. I wanted to build a Python interface to it.
+
+Bill explained that DSS was a binary format built on C, Java, and Fortran, and that a new version, HEC-DSS 7, was being developed around a C API, with documentation and testing still underway. What followed were months of \"check back with me in a week or a month\" emails. In the meantime, I kept poking at the problem. At one point I was convinced I\'d found a way in through `javaheclib.dll`, only to spend a long time debugging a \"memory read access violation\" before realizing the function names were JNI-mangled and expected Java calling conventions, not C ones. So I switched to heclib.dll from HEC-RAS 5.0.3 and tried my luck with the ZOPEN symbol, which I believed was the HEC-DSS function that opens a DSS file. This time it nearly worked: instead of another access violation, I got an error straight from ZOPEN itself. I had never been so happy to see an error message.
+
+By March 2017, Bill had something ready for me --- except a storm had severed a fiber optic cable in Portland and knocked out his internet connection. He ended up copying the header files and static libraries for HEC-DSS to his home FTP server that evening so I could finally get them. I barely slept that night, and I was tempted to call in sick the next day.
+
+My motivation went beyond just wanting Python access to DSS files. I was curious about how Python works under the hood --- how it talks to compiled languages like C and Fortran, how people even build native Python extensions in the first place. I had already spent a lot of time studying the source code of Python and scientific libraries such as NumPy, pandas, and GDAL. I read Python Enhancement Proposals (PEPs) and articles and blog posts by core developers, and explored different approaches to building native extensions. But reading alone didn't bring clarity. If anything, the more I read, the more complicated it all seemed. I figured the best way to really learn was to get my hands dirty on a real project, ideally something relevant to my own field.
+
+That\'s how pydsstools got started.
+
+Ten years later, I want to use this occasion not just to reflect on pydsstools, but to appreciate the technology that made it possible in the first place: HEC\'s Data Storage System, better known as HEC-DSS.
+
+A lot of us in the water resources world deal with DSS files all the time, through HEC-HMS, HEC-RAS, HEC-ResSim, HEC-DSSVue, you name it. But how often do we actually stop and wonder what\'s happening inside that `.dss` file when we save or pull out a hydrograph?
+
+It turns out that behind that file is an interesting piece of computer science, and almost five decades of software engineering history.
+
+![](media/image1.png){fig-alt="Timeline from the 1978 Kissimmee River study through HEC-DSS versions 1–7, the beginning of pydsstools in December 2016, and its tenth anniversary in 2026." .article-diagram}
+
+## 1. Where HEC-DSS came from
+
+In the late 1970s, hydrologic studies were done step by step: results from one program were passed by hand to the next, and programs that used the same kind of data didn\'t share a common format.
+
+That changed with HEC\'s Kissimmee River study for the Jacksonville District, which began in 1978. The study had many alternative plans and conditions to run, so it needed an orderly way to manage its data and results. The result was the first version of HEC-DSS: data stored in one standard form, independent of any single program, that every program could read from and write to. And all of this started at a time when memory was scarce and disk reads were slow, so efficiency had to be built in from the start.
+
+As far as I can tell, HEC-DSS, at least from version 6 onward, shares its core design with a small Unix library called DBM and its successor, NDBM. To see why, it helps to take a short detour.
+
+## 2. A quick detour into computer science: Unix\'s DBM
+
+Around the same time, Ken Thompson --- one of the creators of Unix --- built a small database library called DBM.
+
+DBM showed up in Version 7 Unix in 1979, and it\'s an early example of what we\'d now call a key-value database.
+
+The idea behind it is simple: you store information as a bunch of keys, each pointing to a value. For example:
+
+- Key: Station-A → Value: 125.5
+- Key: Station-B → Value: 250.8
+- Key: Station-C → Value: 310.2
+
+If you know Python dictionaries, you already get the idea. The difference, of course, is that DBM was built to keep that information on disk, not just in memory.
+
+The interesting problem is how you find a particular key without reading the whole file. Picture a database with a million records --- scanning through them one by one every time you need a value would be painfully slow.
+
+DBM solves this with a bit of math called hashing.
+
+### What\'s hashing, anyway?
+
+Think of a filing cabinet with a fixed number of drawers. Instead of searching every drawer for a record, you use a simple recipe that turns the record's name into a drawer number. That recipe is a hash function: it takes an input, like a string, and turns it into an integer, and the same input always gives the same number.
+
+In a database, each drawer is called a bucket. On disk, a bucket is usually a page: a fixed-size block of the file that the computer reads in one go. Land on the right page, and you've typically found your record with a single disk read instead of thousands.
+
+Say a hash function turns the key \"Station-A\" into the number 1357. If our database has 100 buckets, we divide 1357 by 100 and keep the remainder, 57 (programmers write this as 1357 mod 100). So bucket 57 is where we look. The database can go straight there instead of searching through everything before it.
+
+![](media/image2.png){fig-alt="The key Station-A is hashed to 1357. Dividing by 100 leaves remainder 57, directing the database to page 57, where stored labels distinguish hash collisions." .article-diagram}
+
+Of course, two different keys can land in the same bucket. In the figure, \"Station-K\" also happens to hash to bucket 57. That\'s called a hash collision, and it isn\'t a problem: the database stores each key alongside its value, so it just checks the labels inside page 57 and picks out \"Station-A\".
+
+One neat trick in classic DBM is dynamic hashing. When a page fills up, DBM splits it in two and moves about half of its entries to the new page, using one more bit of the hash value to decide which entries move. Only that one page is touched, so the database never has to be rebuilt as it grows.
+
+One limitation of the original DBM had nothing to do with hashing. It could only keep one database file open at a time --- its internal bookkeeping lived in global variables with no concept of \"which database is this again.\" Its successor, NDBM, which shipped with 4.3BSD Unix in 1986, fixed that by giving each database its own file handle, so a single program could finally work with more than one file at once.
+
+## 3. HEC-DSS: a key-value database built for scientific data
+
+Like NDBM, HEC-DSS gives each open file its own handle, and like DBM and NDBM, it uses hashing to turn a meaningful key into a way of finding data on disk. DSS even has its own version of buckets, which it calls pathname bins. HEC-DSS just builds its own storage architecture on top, tailored to scientific data instead of generic key-value pairs.
+
+Take a familiar DSS pathname:
+
+    /SALT RIVER/TEMPE TOWN/FLOW/01JAN2026/1DAY/OBSERVED/
+
+Just like "Station-A" in the DBM example, this is a key. The value is a collection of discharge measurements, plus metadata describing the data --- units, measurement type, and so on.
+
+But unlike a typical key-value store, where a key might map to a single number or a short string, DSS maps a key to an entire scientific dataset. That fits how we actually use hydrologic data.
+
+An individual discharge measurement is rarely what we need in a hydrologic analysis. More often we need a collection of them --- a whole hydrograph, a year of daily precipitation, or a reservoir elevation-storage relationship.
+
+So instead of treating every measurement as its own database record, DSS treats a group of related measurements as one logical unit. For regularly spaced time series, it divides the data into standardized temporal blocks --- hourly data generally organized into monthly blocks, daily data into annual blocks. The date part of the pathname (the D part) is the start of the block.
+
+For example, if a program asks for daily flow in March 2026, the library knows that data sits in the 2026 block. It builds that pathname, hashes it, and reads that one record.
+
+## 4. Inside a .dss file
+
+A DSS file is a binary file holding both the scientific data and the internal structures needed to find it.
+
+Roughly speaking, there are four main pieces:
+
+1.  A permanent section with information about the database itself and its internal addresses.
+2.  A hash table that points to the right pathname bin.
+3.  Pathname bins, holding pathname entries and the addresses of their records.
+4.  Data areas, holding record metadata and the actual scientific data.
+
+![](media/image3.png){fig-alt="Diagram of a DSS file showing its permanent section, hash table, pathname bins, record metadata, and scientific data areas." .article-diagram}
+
+Say we ask for a particular hydrograph. The DSS library hashes its pathname and uses that to look up an entry in the hash table. That entry points to a pathname bin, which might hold several pathnames sharing the same hash value. Once the right pathname entry turns up, the library gets the physical address of its data record, seeks straight there, and reads the data.
+
+It\'s a neat, efficient setup. The library never scans the whole file, and it definitely doesn\'t look up every single discharge value in the hydrograph one at a time.
+
+And because the database manages all of this itself, there\'s no separate database server needed. An entire collection of hydrologic and hydraulic modeling data can live in one portable file.
+
+## 5. From DSS6 to DSS7
+
+HEC-DSS has come a long way since it was first built.
+
+HEC-DSS version 6 (DSS6), released in 1991, was written in Fortran. Version 7 (DSS7), which arrived after 2015, redesigned the internal file structure and was written mostly in C. It didn't leave DSS6 behind entirely. Its public API still offers limited support for DSS6 files by calling the older Fortran code behind the scenes.
+
+One of the headline improvements in DSS7 was 64-bit file addressing, which removed the file-size limits DSS6 had. But the changes went further than just handling bigger files.
+
+DSS7 introduced a two-level hashing strategy: a table hash to find the right pathname bin, and a bin hash to help pin down the pathname inside that bin without repeatedly comparing long character strings. If a bin fills up, overflow bins pick up the extra entries.
+
+There\'s also a deeper difference, and it goes back to the NDBM story from section 2. Like NDBM, DSS6 gives each open file its own handle, so a program can have several DSS6 files open and read from them one after another. But behind those handles, DSS6 uses one shared set of working memory (its internal buffers and caches) for all open files. In 1991 that made sense: programs did one thing at a time, and one shared set of buffers was simpler.
+
+The problem only shows up when two threads use the library at the same moment. One call at a time, DSS6 checks which file the shared memory belongs to before using it, so it works fine. But if two threads touch that shared memory at once, they keep overwriting each other\'s buffers and cache entries, so DSS6 has to go back to disk more often and slows down.
+
+DSS7 fixed this by giving each open file its own private working memory, so open files no longer compete for the same shared buffers.
+
+That\'s a real improvement, but it doesn\'t make DSS7 safe to call from multiple threads at once. The library still keeps its error-reporting state in one slot shared by the whole process, and there\'s no locking or thread-local storage anywhere in its code to protect it. DSS7 was built for multiple *processes* sharing a file, coordinated through the operating system\'s own file locks --- not for multiple threads sharing one process. So private working memory for each file is a step toward thread safety, but only part of it.
+
+Other improvements included an internal catalog, better reuse of space from deleted records, better storage efficiency, and support for new types of scientific data.
+
+What I find interesting is that even though the internal implementation changed a lot, what we see as engineers stayed the same: a six-part pathname tied to a scientific dataset. That's why the programs we use could benefit from these improvements without us changing how we work with our data.
+
+## 6. Why is HEC-DSS actually efficient?
+
+One of my favorite things about HEC-DSS is how it takes advantage of the natural structure of scientific data.
+
+Say we\'re storing one year of daily discharge measurements. In a conventional row-oriented relational database, each measurement might need three fields: station identifier, timestamp, and discharge value. With a 4-byte station ID, an 8-byte timestamp, and an 8-byte discharge value, that\'s 20 bytes per observation and 7,300 bytes for 365 observations, excluding database headers, indexes, or other overhead.
+
+But do we really need an explicit timestamp on every single measurement? For a regularly spaced time series, the time of the i-th measurement is just:
+
+    t(i) = t(0) + i × Δt
+
+--- calculated from its position, the start time, and the interval. The station identifier is shared across the whole series too.
+
+By storing that shared information once, at the dataset level, DSS only needs 2,920 bytes for the 365 discharge values themselves, plus some record-level metadata and overhead. That\'s roughly a 60% reduction in raw field storage, before compression even enters the picture. It\'s not a real benchmark of actual file sizes --- just a simple way to show the benefit of organizing scientific data around its natural shape.
+
+DSS also keeps related measurements together in one block, so a whole series can be read back in just a few file reads. In water resources work, we rarely need a single value; we need the whole hydrograph. That's exactly what DSS is good at.
+
+## 7. Is HEC-DSS an \"outdated\" database?
+
+Reading some of the original HEC-DSS documentation, you\'ll find the argument that traditional relational databases are fine for individual data elements but not very practical for long scientific time series. That was a reasonable take, given the database technology of the time.
+
+But modern databases have come a long way. PostgreSQL can now split a table into chunks by time, and extensions like TimescaleDB go further by storing it column by column. These changes fix much of what made traditional databases a poor fit for long time series. DSS also has a lot in common with scientific formats like HDF5, which organize large collections of scientific data into arrays and storage blocks of their own.
+
+So whether HEC-DSS is better than a modern relational database matters less than whether its architecture fits the problem.
+
+If you need complex queries across thousands of monitoring stations, relationships between many datasets, or a large enterprise information system, a relational or specialized time-series database is probably the better call. But if you need to efficiently move hydrographs, rating curves, spatial grids, and other scientific data between numerical modeling programs, HEC-DSS is still an elegant, practical answer. It\'s lightweight, free to use with no licenses to buy, and needs no separate database server.
+
+## 8. Ten years of learning, one curiosity at a time
+
+As engineers, we collect data, analyze it, store it, run models that produce more of it, and pass it from one tool to the next. pydsstools handles just one small piece of that: getting data in and out of DSS files from Python. But building even that small piece taught me a lot: Python internals, library design, Cython, C and Fortran interoperability, database internals, memory management, binary data layouts, compiling, linking, packaging software across different operating systems. None of it was something I was likely to run into day to day as a civil engineer.
+
+I first put pydsstools on GitHub in 2017 as a private repository. Back then it was built on Python's ctypes library, so the code exposed the function signatures of HEC-DSS's underlying C API. Bill hadn't objected when I told him I wanted to open-source the library, but I wasn't sure that was something he or HEC would be comfortable with. That uncertainty turned into a chance to learn Cython, which compiles that interface into a binary instead of leaving it in plain Python code. Cython also gave me more control over class design and parameter types and made it easy to pass large data between Python and the C library without copying it. The following year, I released the Cython version of pydsstools to the public, and later, with HEC's approval, I released the Cython source files too.
+
+Until 2023, I built wheels for each supported Python version and uploaded them to GitHub with every release. Since 2023, pydsstools has also been available on PyPI. The number of users and downloads has grown steadily. In 2026, downloads jumped so sharply that I started to suspect bots had taken a liking to pydsstools. Jokes aside, I think AI tools are making it easier for more people to use, and it may now be part of automated workflows run by AI.
+
+Going back through old emails while writing this, one line from Karl Tarbet at HEC, from October 2025, stuck with me. After I shared an update on pydsstools, he wrote: \"I think your library will be especially important for users of DSS version 6 files, since we have stopped support for Version 6.\" pydsstools supports both versions, but underneath, the HEC-DSS library handles DSS6 and DSS7 files quite differently. DSS6\'s message logging and error reporting, for example, are fairly limited. And making the library thread-safe would take a different plan for each version. That\'s why, even while writing this, I\'ve been back in the Fortran and C source, digging into DSS6's COMMON blocks and locking logic to work out the answers. Ten years in, and I\'m still peeling back new layers of the same onion.
+
+One of the things I enjoy most about programming is that trying to build something useful keeps leading you into an entirely different subject. Every answer seems to raise another question, and every abstraction hides another interesting problem underneath. For me, pydsstools has been a ten-year exercise in learning by doing.
+
+I want to thank Bill Charley, everyone at HEC who\'s built and maintained HEC-DSS over the decades, and everyone who\'s used pydsstools, filed a bug, made a suggestion, or contributed code.
+
+I also hope this encourages fellow engineers to occasionally look underneath the software we use every day. There\'s often a genuinely fascinating world of mathematics, computer science, and engineering ingenuity hiding right below the surface. Sometimes, even an ordinary-looking `.dss` file has an extraordinary story to tell.
+
+I\'m still learning too. Everything here comes from my own reading and research over the years, so if you spot something I\'ve gotten wrong, please leave a comment or reach out. I\'d be glad to correct it.
+
+GitHub: <https://github.com/gyanz/pydsstools>
+
+Documentation: <https://pydsstools.readthedocs.io>
+
+------------------------------------------------------------------------
+
+## Further reading
+
+1.  [*Overview of the HEC Data Storage System*](https://www.hec.usace.army.mil/confluence/dssdocs/dssvueum/introduction/overview-of-the-hec-data-storage-system) --- the origins of DSS and the Kissimmee River study.
+2.  [*HECDSS Subroutines --- Programmer's Manual, CPD-57*](https://www.hec.usace.army.mil/publications/ComputerProgramDocumentation/CPD-57.pdf) --- the original documentation of DSS6, including its hashing algorithm, pathname bins, and file access mechanisms.
+3.  [*HEC-DSS Version 7 File Structure*](https://www.hec.usace.army.mil/confluence/dssdocs/dsscprogrammer/appendix-hec-dss-version-7-file-structure) --- internal file architecture and read/write algorithms.
+4.  [*A New Hashing Package for UNIX*](https://docs.oracle.com/database/bdb181/html/programmer_reference/hash_usenix.pdf) --- Seltzer and Yigit (1991) on DBM, NDBM, and the evolution of disk-based hashing.
+5.  [*Sunset for HEC-DSS Version 6*](https://www.hec.usace.army.mil/confluence/hecnews/summer-2026/sunset-for-hec-dss-version-6) --- Karl Tarbet on the transition to DSS7.
+6.  [HEC-DSS source code](https://github.com/HydrologicEngineeringCenter/hec-dss) --- for anyone who wants to inspect the implementation.

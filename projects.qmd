@@ -1,0 +1,61 @@
+---
+title: "Projects"
+description: "Open-source tools for water resources, scientific computing, and engineering workflows."
+page-layout: full
+---
+
+## Software shaped by engineering work
+
+My projects explore the space between water-resources engineering and software: reading specialized scientific formats, automating models, retrieving environmental observations, and making established engineering tools easier to work with.
+
+::: {.project-list}
+::: {.project-item}
+### [pydsstools](https://github.com/gyanz/pydsstools)
+
+Python bindings for reading and writing HEC-DSS time-series, paired-data, and gridded datasets.
+
+`Python` · `Cython` · `HEC-DSS`
+:::
+
+::: {.project-item}
+### [rivia](https://github.com/gyanz/rivia)
+
+A modern Python interface for HEC-RAS visualization, information, and automation.
+
+`Python` · `HEC-RAS` · `Automation`
+:::
+
+::: {.project-item}
+### [gagely](https://github.com/gyanz/gagely)
+
+Python utilities for retrieving weather, streamflow, rainfall, and related gage data.
+
+`Python` · `Hydrology` · `Data`
+:::
+
+::: {.project-item}
+### [qpkit](https://github.com/gyanz/qpkit)
+
+Tools for downloading NOAA precipitation products and writing them to HEC-DSS.
+
+`Python` · `NOAA` · `Precipitation`
+:::
+
+::: {.project-item}
+### [hecdss-rs](https://github.com/gyanz/hecdss-rs)
+
+A safe Rust API for the HEC-DSS 7 C library.
+
+`Rust` · `C` · `HEC-DSS`
+:::
+
+::: {.project-item}
+### [dssvue](https://github.com/gyanz/dssvue)
+
+A Python-based graphical interface for working with HEC-DSS.
+
+`Python` · `Desktop` · `Water Resources`
+:::
+:::
+
+[View all repositories on GitHub](https://github.com/gyanz?tab=repositories){.project-cta}

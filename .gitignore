@@ -1,0 +1,12 @@
+/_site/
+/.quarto/
+/.quarto-lock-backup/
+/.tools/
+/source-documents/
+/.Rproj.user/
+.DS_Store
+Thumbs.db
+*.docx
+
+
+**/*.quarto_ipynb

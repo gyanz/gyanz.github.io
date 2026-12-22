@@ -1,0 +1,44 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Gyan Basyal"
+  site-url: "https://gyanz.github.io"
+  description: "Writing about water resources, scientific software, and the systems underneath engineering tools."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Articles
+      - href: projects.qmd
+        text: Projects
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/gyanz
+        aria-label: GitHub
+  page-footer:
+    left: "© 2026 Gyan Basyal"
+    right:
+      - text: GitHub
+        href: https://github.com/gyanz
+      - text: RSS
+        href: index.xml
+  search: true
+  open-graph: true
+  twitter-card: true
+  repo-url: https://github.com/gyanz/gyanz.github.io
+  repo-actions: [issue]
+
+format:
+  html:
+    theme:
+      - cosmo
+      - styles.scss
+    toc: true
+    toc-location: right
+    code-copy: true
+    anchor-sections: true
+    smooth-scroll: true
+    link-external-newwindow: true

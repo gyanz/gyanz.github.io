@@ -1,0 +1,29 @@
+---
+title: "Articles"
+page-layout: full
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: true
+  sort-ui: false
+  filter-ui: false
+  feed: true
+---
+
+::: {.home-hero}
+::: {.home-kicker}
+Engineering, software, and the ideas beneath both
+:::
+
+# Notes from below the abstraction
+
+I’m Gyan Basyal, a civil engineer and open-source developer. I write about water resources, scientific software, Python, databases, and the questions that appear when you look underneath the tools engineers use every day.
+
+::: {.home-actions}
+[Read the first article](posts/pydsstools-ten-years/){.btn .btn-primary}
+[Explore my work](projects.qmd){.btn .btn-outline-primary}
+:::
+:::
+
+## Latest writing
