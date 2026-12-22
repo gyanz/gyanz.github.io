@@ -179,11 +179,11 @@ I\'m still learning too. Everything here comes from my own reading and research 
 
 ## Further reading
 
-1.  [*Overview of the HEC Data Storage System*](https://www.hec.usace.army.mil/confluence/dssdocs/dssvueum/introduction/overview-of-the-hec-data-storage-system) --- the origins of DSS and the Kissimmee River study.
-2.  [*HECDSS Subroutines --- Programmer's Manual, CPD-57*](https://www.hec.usace.army.mil/publications/ComputerProgramDocumentation/CPD-57.pdf) --- the original documentation of DSS6, including its hashing algorithm, pathname bins, and file access mechanisms.
-3.  [*HEC-DSS Version 7 File Structure*](https://www.hec.usace.army.mil/confluence/dssdocs/dsscprogrammer/appendix-hec-dss-version-7-file-structure) --- internal file architecture and read/write algorithms.
-4.  [*A New Hashing Package for UNIX*](https://docs.oracle.com/database/bdb181/html/programmer_reference/hash_usenix.pdf) --- Seltzer and Yigit (1991) on DBM, NDBM, and the evolution of disk-based hashing.
-5.  [*Sunset for HEC-DSS Version 6*](https://www.hec.usace.army.mil/confluence/hecnews/summer-2026/sunset-for-hec-dss-version-6) --- Karl Tarbet on the transition to DSS7.
-6.  [*HEC-DSS source code*](https://github.com/HydrologicEngineeringCenter/hec-dss) --- for anyone who wants to inspect the implementation.
-7.  [*pydsstools on GitHub*](https://github.com/gyanz/pydsstools) --- source code, releases, issues, and contributions.
-8.  [*pydsstools documentation*](https://pydsstools.readthedocs.io) --- installation, usage topics, and API reference.
+1.  [Overview of the HEC Data Storage System](https://www.hec.usace.army.mil/confluence/dssdocs/dssvueum/introduction/overview-of-the-hec-data-storage-system) --- the origins of DSS and the Kissimmee River study.
+2.  [HECDSS Subroutines --- Programmer's Manual, CPD-57](https://www.hec.usace.army.mil/publications/ComputerProgramDocumentation/CPD-57.pdf) --- the original documentation of DSS6, including its hashing algorithm, pathname bins, and file access mechanisms.
+3.  [HEC-DSS Version 7 File Structure](https://www.hec.usace.army.mil/confluence/dssdocs/dsscprogrammer/appendix-hec-dss-version-7-file-structure) --- internal file architecture and read/write algorithms.
+4.  [A New Hashing Package for UNIX](https://docs.oracle.com/database/bdb181/html/programmer_reference/hash_usenix.pdf) --- Seltzer and Yigit (1991) on DBM, NDBM, and the evolution of disk-based hashing.
+5.  [Sunset for HEC-DSS Version 6](https://www.hec.usace.army.mil/confluence/hecnews/summer-2026/sunset-for-hec-dss-version-6) --- Karl Tarbet on the transition to DSS7.
+6.  [HEC-DSS source code](https://github.com/HydrologicEngineeringCenter/hec-dss) --- for anyone who wants to inspect the implementation.
+7.  [pydsstools on GitHub](https://github.com/gyanz/pydsstools) --- source code, releases, issues, and contributions.
+8.  [pydsstools documentation](https://pydsstools.readthedocs.io) --- installation, usage topics, and API reference.
