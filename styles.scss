@@ -54,32 +54,26 @@ h2 {
 }
 
 .home-hero {
-  margin: 1.5rem 0 3.5rem;
-  padding: clamp(2.25rem, 5vw, 4.25rem);
-  color: #f7fafc;
-  background:
-    linear-gradient(125deg, rgba(12, 29, 53, 0.96), rgba(0, 109, 119, 0.86)),
-    radial-gradient(circle at top right, #2f8490, #0c1d35 65%);
-  border-left: 0.45rem solid #e08a45;
+  margin: 1.5rem 0 2.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--gb-line);
 }
 
 .home-hero h1 {
-  max-width: 16ch;
-  margin: 0.35rem 0 1.25rem;
-  color: #ffffff;
-  font-size: clamp(2.6rem, 6vw, 4.7rem);
-  line-height: 1;
+  margin: 0.35rem 0 1rem;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  line-height: 1.1;
 }
 
 .home-hero p {
-  max-width: 48rem;
-  color: #e2edf1;
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  margin: 0;
+  color: #435466;
+  font-size: 1.1rem;
 }
 
 .home-kicker {
-  color: #a9d7d9;
-  font-size: 0.86rem;
+  color: var(--gb-teal);
+  font-size: 0.8rem;
   font-weight: 750;
   letter-spacing: 0.12em;
   text-transform: uppercase;

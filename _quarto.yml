@@ -5,7 +5,7 @@ project:
 website:
   title: "Gyan Basyal"
   site-url: "https://gyanz.github.io"
-  description: "Writing about water resources, scientific software, and the systems underneath engineering tools."
+  description: "Writing about water resources engineering, numerical modeling, scientific software, and the systems underneath engineering tools."
   navbar:
     left:
       - href: index.qmd

@@ -6,7 +6,7 @@ page-layout: article
 
 I’m **Gyan Basyal**, a civil engineer and software developer based in the Phoenix area.
 
-I write about water-resources engineering, scientific software, and the systems behind the tools we use. These articles are for engineers who are curious about software, developers who work with scientific systems, and anyone who enjoys understanding what happens beneath an abstraction.
+I write about water-resources engineering, numerical modeling, scientific software, and the systems behind the tools we use. These articles are for engineers who are curious about software, developers who work with scientific systems, and anyone who enjoys understanding what happens beneath an abstraction.
 
 ## Elsewhere
 
