@@ -175,10 +175,6 @@ I also hope this encourages fellow engineers to occasionally look underneath the
 
 I\'m still learning too. Everything here comes from my own reading and research over the years, so if you spot something I\'ve gotten wrong, please leave a comment or reach out. I\'d be glad to correct it.
 
-GitHub: <https://github.com/gyanz/pydsstools>
-
-Documentation: <https://pydsstools.readthedocs.io>
-
 ------------------------------------------------------------------------
 
 ## Further reading
@@ -189,3 +185,5 @@ Documentation: <https://pydsstools.readthedocs.io>
 4.  [*A New Hashing Package for UNIX*](https://docs.oracle.com/database/bdb181/html/programmer_reference/hash_usenix.pdf) --- Seltzer and Yigit (1991) on DBM, NDBM, and the evolution of disk-based hashing.
 5.  [*Sunset for HEC-DSS Version 6*](https://www.hec.usace.army.mil/confluence/hecnews/summer-2026/sunset-for-hec-dss-version-6) --- Karl Tarbet on the transition to DSS7.
 6.  [HEC-DSS source code](https://github.com/HydrologicEngineeringCenter/hec-dss) --- for anyone who wants to inspect the implementation.
+7.  [pydsstools on GitHub](https://github.com/gyanz/pydsstools) --- source code, releases, issues, and contributions.
+8.  [pydsstools documentation](https://pydsstools.readthedocs.io) --- installation, usage topics, and API reference.
