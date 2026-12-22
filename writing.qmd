@@ -1,0 +1,17 @@
+---
+title: "Writing"
+description: "Articles about water resources, scientific software, programming, and the systems underneath engineering tools."
+page-layout: full
+toc: false
+repo-actions: false
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  fields: [date, title, subtitle, description, reading-time, categories, image]
+  categories: true
+  sort-ui: false
+  filter-ui: false
+---
+
+Long-form notes about water resources, scientific software, programming, databases, and learning by building.

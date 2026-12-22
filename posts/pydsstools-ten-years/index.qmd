@@ -8,6 +8,8 @@ categories: [Water Resources, Python, Databases, Open Source]
 image: media/image1.png
 page-layout: article
 toc: true
+toc-title: "In this article"
+repo-actions: false
 ---
 
 On December 22, 2016, I emailed Bill Charley at the Hydrologic Engineering Center (HEC) to ask whether the HEC-DSS source code was available. I wanted to build a Python interface to it.

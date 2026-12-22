@@ -12,6 +12,7 @@ $navbar-fg: #f7fafc;
 $footer-bg: #0c1d35;
 $footer-fg: #dce7ef;
 $border-radius: 0.2rem;
+$grid-body-width: 720px;
 
 /*-- scss:rules --*/
 
@@ -53,8 +54,8 @@ h2 {
 }
 
 .home-hero {
-  margin: 1.5rem 0 4rem;
-  padding: clamp(2.25rem, 6vw, 5.5rem);
+  margin: 1.5rem 0 3.5rem;
+  padding: clamp(2.25rem, 5vw, 4.25rem);
   color: #f7fafc;
   background:
     linear-gradient(125deg, rgba(12, 29, 53, 0.96), rgba(0, 109, 119, 0.86)),
@@ -63,11 +64,11 @@ h2 {
 }
 
 .home-hero h1 {
-  max-width: 14ch;
+  max-width: 16ch;
   margin: 0.35rem 0 1.25rem;
   color: #ffffff;
-  font-size: clamp(2.7rem, 7vw, 5.5rem);
-  line-height: 0.98;
+  font-size: clamp(2.6rem, 6vw, 4.7rem);
+  line-height: 1;
 }
 
 .home-hero p {
@@ -110,6 +111,51 @@ h2 {
 .quarto-listing-default .listing-item {
   padding: 1.5rem 0;
   border-bottom-color: var(--gb-line);
+}
+
+#latest-posts {
+  margin-bottom: 4.5rem;
+}
+
+.home-projects {
+  margin: 0 calc(50% - 50vw);
+  padding: 3.5rem max(1.5rem, calc(50vw - 36rem));
+  background: var(--gb-mist);
+  border-top: 1px solid var(--gb-line);
+  border-bottom: 1px solid var(--gb-line);
+}
+
+.home-projects > p {
+  max-width: 52rem;
+}
+
+.home-project-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 2rem;
+  border-top: 1px solid #c8d8dd;
+  border-bottom: 1px solid #c8d8dd;
+}
+
+.home-project-link {
+  padding: 1.4rem 1.5rem 1.4rem 0;
+}
+
+.home-project-link + .home-project-link {
+  padding-left: 1.5rem;
+  border-left: 1px solid #c8d8dd;
+}
+
+.home-project-link h3,
+.home-project-link p {
+  margin: 0;
+}
+
+.home-project-link p {
+  margin-top: 0.45rem;
+  color: #526475;
+  font-size: 0.95rem;
 }
 
 .listing-title,
@@ -231,5 +277,24 @@ footer.footer {
   .project-item {
     grid-template-columns: 1fr;
     gap: 0.55rem;
+  }
+
+  .home-projects {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .home-project-links {
+    grid-template-columns: 1fr;
+  }
+
+  .home-project-link,
+  .home-project-link + .home-project-link {
+    padding: 1.1rem 0;
+    border-left: 0;
+  }
+
+  .home-project-link + .home-project-link {
+    border-top: 1px solid #c8d8dd;
   }
 }

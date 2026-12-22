@@ -1,11 +1,16 @@
 ---
-title: "Articles"
+title: ""
 page-layout: full
+toc: false
+repo-actions: false
 listing:
+  id: latest-posts
   contents: posts
   sort: "date desc"
   type: default
-  categories: true
+  fields: [date, title, subtitle, reading-time, image]
+  max-items: 4
+  categories: false
   sort-ui: false
   filter-ui: false
   feed: true
@@ -18,12 +23,43 @@ Engineering, software, and the ideas beneath both
 
 # Notes from below the abstraction
 
-I’m Gyan Basyal, a civil engineer and open-source developer. I write about water resources, scientific software, Python, databases, and the questions that appear when you look underneath the tools engineers use every day.
+I’m Gyan Basyal, a civil engineer and open-source developer. I write about water resources, scientific software, and the questions that appear when you look underneath the tools engineers use every day.
 
 ::: {.home-actions}
-[Read the first article](posts/pydsstools-ten-years/){.btn .btn-primary}
-[Explore my work](projects.qmd){.btn .btn-outline-primary}
+[Read the latest article](posts/pydsstools-ten-years/){.btn .btn-primary}
+[Browse all writing](writing.qmd){.btn .btn-outline-primary}
 :::
 :::
 
 ## Latest writing
+
+::: {#latest-posts}
+:::
+
+::: {.home-projects}
+## Work behind the writing
+
+Many of the questions I write about begin in open-source engineering work: connecting Python and Rust to established water-resources systems, automating models, and making scientific data easier to use.
+
+::: {.home-project-links}
+::: {.home-project-link}
+### [pydsstools](https://github.com/gyanz/pydsstools)
+
+Python access to HEC-DSS scientific data.
+:::
+
+::: {.home-project-link}
+### [rivia](https://github.com/gyanz/rivia)
+
+A modern Python interface for HEC-RAS.
+:::
+
+::: {.home-project-link}
+### [gagely](https://github.com/gyanz/gagely)
+
+Environmental observations from gage services.
+:::
+:::
+
+[Explore all projects](projects.qmd){.project-cta}
+:::

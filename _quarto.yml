@@ -9,7 +9,9 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: Articles
+        text: Home
+      - href: writing.qmd
+        text: Writing
       - href: projects.qmd
         text: Projects
       - href: about.qmd
@@ -29,14 +31,13 @@ website:
   open-graph: true
   twitter-card: true
   repo-url: https://github.com/gyanz/gyanz.github.io
-  repo-actions: [issue]
 
 format:
   html:
     theme:
       - cosmo
       - styles.scss
-    toc: true
+    toc: false
     toc-location: right
     code-copy: true
     anchor-sections: true
